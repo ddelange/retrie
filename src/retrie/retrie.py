@@ -181,8 +181,11 @@ class Retrie:
             lookbehind = "(?<=" + word_boundary + ")" if word_boundary else ""
             lookahead = "(?=" + word_boundary + ")" if word_boundary else ""
 
+        # an empty pattern matches everywhere, but without keys nothing should match
+        pattern = self.pattern() if self.trie.data else r"(?!)"
+
         return re.compile(
-            lookbehind + self.pattern() + lookahead,
+            lookbehind + pattern + lookahead,
             flags=self.parse_re_flags(re_flags),
         )
 

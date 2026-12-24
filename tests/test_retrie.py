@@ -93,3 +93,17 @@ def test__lower_keys():
         str(excinfo.value)
         == "Ambiguous replacement_mapping: converting keys to lowercase yields duplicate keys"
     )
+
+
+def test_no_keys():
+    for match_substrings in (True, False):
+        blacklist = Blacklist([], match_substrings=match_substrings)
+        assert not blacklist.is_blacklisted("good abc foobar")
+        assert tuple(blacklist.filter(("good", "abc"))) == ("good", "abc")
+
+        whitelist = Whitelist([], match_substrings=match_substrings)
+        assert not whitelist.is_whitelisted("bad abc foobar")
+        assert tuple(whitelist.filter(("bad", "abc"))) == ()
+
+        replacer = Replacer({}, match_substrings=match_substrings)
+        assert replacer.replace("good abc foobar") == "good abc foobar"
