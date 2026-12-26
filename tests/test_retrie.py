@@ -68,6 +68,11 @@ def test_whitelist():
     assert whitelist.cleanse_text(("bad abc foobar")) == "abcfoo"
 
 
+def test_whitelist_capturing_word_boundary():
+    whitelist = Whitelist(["abc", "foo"], word_boundary=r"(\s|,)")
+    assert whitelist.cleanse_text("bad,ABC,foo foobar ") == "ABCfoo"
+
+
 def test_replacer():
     replacement_mapping = dict(zip(["abc", "foo", "abs"], ["new1", "new2", "new3"]))
 
