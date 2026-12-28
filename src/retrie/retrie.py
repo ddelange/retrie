@@ -364,6 +364,9 @@ class Whitelist(Checklist):
         Args:
             term (str): The string to search.
         """
+        if self.compiled.groups:
+            # A capturing word boundary makes findall return groups, not terms.
+            return "".join(match.group(0) for match in self.compiled.finditer(term))
         return "".join(self.compiled.findall(term))
 
 
