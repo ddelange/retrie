@@ -1,3 +1,5 @@
+from __future__ import unicode_literals
+
 import pytest
 
 from retrie.retrie import Blacklist, Replacer, Retrie, Whitelist
@@ -87,6 +89,21 @@ def test_replacer():
 
     replacer = Replacer(replacement_mapping, match_substrings=False, word_boundary=" ")
     assert replacer.replace(". ABS ...foo... foobar") == ". new3 ...foo... foobar"
+
+
+@pytest.mark.parametrize(
+    ("key", "text"),
+    [
+        ("kiz", "k\u0131z"),  # dotless i
+        ("\u0130stanbul", "istanbul"),  # capital I with dot
+        ("istanbul", "\u0130stanbul"),
+        ("\u00b5m", "\u03bcm"),  # micro sign and Greek mu
+        ("\u03c3", "\u03c2"),  # sigma and final sigma
+    ],
+)
+def test_replacer_ignorecase_lower_differs(key, text):
+    replacer = Replacer({"foo": "old", key: "new"})
+    assert replacer.replace("a " + text + " foo") == "a new old"
 
 
 def test__lower_keys():
