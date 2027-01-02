@@ -383,7 +383,7 @@ class Replacer(Checklist):
         re_flags (re.RegexFlag): Flags passed to regex engine.
     """
 
-    __slots__ = "replacement_mapping"
+    __slots__ = "replacement_mapping", "_original_mapping"
 
     def __init__(
         self,
@@ -401,6 +401,7 @@ class Replacer(Checklist):
             re_flags=re_flags,
         )
 
+        self._original_mapping = replacement_mapping
         self.replacement_mapping = (
             _lower_keys(replacement_mapping)
             if re.IGNORECASE & self.re_flags
@@ -414,6 +415,12 @@ class Replacer(Checklist):
         key = (
             match.group(0).lower() if re.IGNORECASE & self.re_flags else match.group(0)
         )
+        if key not in self.replacement_mapping:
+            # re.IGNORECASE also matches letters that lower() keeps apart, like "s" and "\u017f"
+            pattern = re.compile(re.escape(match.group(0)) + r"\Z", flags=self.re_flags)
+            return next(
+                new for old, new in self._original_mapping.items() if pattern.match(old)
+            )
         return self.replacement_mapping[key]
 
     def replace(
